@@ -1,123 +1,66 @@
 <!doctype html>
 <html lang="hi">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#080d20">
-<title>Noor — Voice Assistant</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d20"><title>Noor — AI Voice Companion</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 20%,#20245a,#090d20 55%,#050711);color:#f5f6ff;font-family:system-ui,-apple-system,sans-serif;min-height:100vh;display:flex;justify-content:center}
-main{width:min(100%,520px);padding:26px 20px 34px;display:flex;flex-direction:column;align-items:center}
-.brand{font-size:14px;letter-spacing:5px;color:#a9b4ff;margin-top:12px}.name{font-size:42px;font-weight:750;letter-spacing:3px;margin:5px 0 0}
-.sub{color:#aeb5d6;font-size:14px;text-align:center;margin:7px 0 24px}
-.orb{width:210px;height:210px;border-radius:50%;margin:18px auto 22px;background:radial-gradient(circle at 35% 28%,#b8c4ff,#7278f5 24%,#3435a0 55%,#151b53 75%);box-shadow:0 0 35px #666cff99,0 0 90px #5b55ff55,inset -15px -20px 35px #090d35;position:relative;animation:float 4s ease-in-out infinite}
-.orb:before{content:"";position:absolute;inset:17px;border-radius:50%;border:1px solid #ffffff55;box-shadow:inset 0 0 24px #fff3}
-.orb.listening{animation:pulse 1.2s ease-in-out infinite;box-shadow:0 0 45px #68e7ff,0 0 110px #5b55ff88}
-@keyframes float{50%{transform:translateY(-8px)}}@keyframes pulse{50%{transform:scale(1.06)}}
-.status{font-size:16px;color:#dce0ff;min-height:26px;text-align:center}
-.hint{font-size:13px;color:#929cbe;text-align:center;line-height:1.6;margin:8px 0 20px}
-.transcript{width:100%;min-height:84px;background:#ffffff0b;border:1px solid #ffffff18;border-radius:18px;padding:15px;color:#e8eaff;line-height:1.5}
-.controls{display:flex;gap:10px;width:100%;margin-top:14px}
-button{border:0;border-radius:14px;padding:14px 16px;font-size:15px;font-weight:650;color:white;background:linear-gradient(135deg,#686df5,#8c55d9);flex:1}
-button.secondary{background:#ffffff12;border:1px solid #ffffff25}
-.note{font-size:12px;color:#8993b7;text-align:center;margin-top:18px;line-height:1.6}
-</style>
-</head>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 12%,#34316e 0,#151a3c 38%,#070b19 78%);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#f7f5ff;display:flex;justify-content:center}
+main{width:min(100%,560px);min-height:100vh;padding:22px 18px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center}
+.top{width:100%;display:flex;justify-content:space-between;align-items:center;color:#c7c9f5;font-size:12px;letter-spacing:2px}.live{border:1px solid #ffffff25;border-radius:30px;padding:7px 11px;letter-spacing:.5px}
+h1{font-size:34px;letter-spacing:8px;margin:18px 0 0;font-weight:750}.tag{font-size:13px;color:#c4c6e7;margin:4px 0 4px}
+.stage{width:min(100%,390px);height:390px;position:relative;display:grid;place-items:center;margin:8px 0 4px}
+.halo{position:absolute;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,#9b8cff55,#7667ff18 55%,transparent 72%);filter:blur(8px);animation:halo 4s ease-in-out infinite}
+@keyframes halo{50%{transform:scale(1.1);opacity:.7}}
+.avatar{width:290px;height:370px;position:relative;z-index:1;filter:drop-shadow(0 18px 30px #0008);animation:float 4.5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-5px)}}
+.mouth{transform-origin:50% 50%;transition:transform .08s}.speaking .mouth{animation:talk .18s infinite alternate}
+@keyframes talk{from{transform:scaleY(.35)}to{transform:scaleY(1.7)}}
+.status{font-size:15px;color:#e5e2ff;min-height:25px;text-align:center}.hint{font-size:12px;color:#aeb1d5;text-align:center;line-height:1.55;margin:4px 0 16px}
+.chat{width:100%;min-height:86px;max-height:180px;overflow:auto;border:1px solid #ffffff1c;background:#ffffff0b;border-radius:18px;padding:14px 15px;font-size:14px;line-height:1.6;color:#eeedff;white-space:pre-wrap}
+.controls{display:flex;gap:10px;width:100%;margin-top:13px}button{border:0;border-radius:15px;padding:15px 12px;font-size:14px;font-weight:700;color:white;background:linear-gradient(135deg,#8174ff,#a65ed9);flex:1;box-shadow:0 8px 24px #6959df33}button.secondary{background:#ffffff12;border:1px solid #ffffff24;box-shadow:none}
+.small{font-size:11px;color:#9298bd;text-align:center;line-height:1.6;margin-top:14px}
+@media(max-height:760px){.stage{height:320px}.avatar{height:310px;width:245px}.halo{width:250px;height:250px}h1{margin-top:8px}}
+</style></head>
 <body><main>
-<div class="brand">YOUR PERSONAL ASSISTANT</div><div class="name">NOOR</div>
-<div class="sub">A voice-first assistant</div>
-<div class="orb" id="orb"></div>
-<div class="status" id="status">Noor band hai</div>
-<div class="hint" id="hint">Start dabao, phir “Noor” kehkar bulao.<br>Mic ko baar-baar dabane ki zaroorat nahi.</div>
-<div class="transcript" id="transcript">Tumhari baat yahan dikhegi…</div>
-<div class="controls">
-<button id="start">Start listening</button>
-<button class="secondary" id="stop">Stop</button>
-</div>
-<div class="note">Noor AI voice assistant. Asli AI replies ke liye secure backend setup zaroori hai. Screen khuli rakho aur mic permission Allow karo.</div>
+<div class="top"><span>NOOR AI</span><span class="live" id="connection">● READY</span></div>
+<h1>NOOR</h1><div class="tag">Aapki apni voice assistant</div>
+<div class="stage" id="stage"><div class="halo"></div>
+<svg class="avatar" viewBox="0 0 300 390" role="img" aria-label="Noor virtual girl avatar" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="hair" x2="1" y2="1"><stop stop-color="#21152c"/><stop offset=".5" stop-color="#53304a"/><stop offset="1" stop-color="#17162e"/></linearGradient><linearGradient id="skin" x2=".9" y2="1"><stop stop-color="#ffe0ca"/><stop offset="1" stop-color="#d99479"/></linearGradient><linearGradient id="dress" x2="1" y2="1"><stop stop-color="#b5a5ff"/><stop offset=".5" stop-color="#333a91"/><stop offset="1" stop-color="#161d55"/></linearGradient></defs>
+<path d="M42 390 Q35 270 65 205 Q32 125 68 55 Q95 4 154 10 Q231 2 252 75 Q275 145 235 215 Q270 285 269 390Z" fill="url(#hair)"/>
+<path d="M45 390 Q42 315 77 270 Q95 245 150 245 Q215 245 238 285 Q260 330 260 390Z" fill="url(#dress)"/>
+<path d="M75 282 Q115 252 150 260 Q193 254 228 285 L251 390 H49Z" fill="url(#dress)" stroke="#d7caff" stroke-width="2"/>
+<path d="M89 105 Q85 53 145 43 Q218 39 222 111 L213 203 Q204 257 151 263 Q99 254 87 204Z" fill="url(#skin)"/>
+<path d="M78 145 Q56 53 124 26 Q197 -1 233 73 Q250 114 223 169 L211 104 Q183 70 144 78 Q107 80 91 122Z" fill="url(#hair)"/>
+<path d="M84 111 Q67 185 100 230 Q77 218 68 181 Q56 126 78 88Z" fill="url(#hair)"/><path d="M220 105 Q245 173 211 232 Q244 221 251 169 Q257 121 233 81Z" fill="url(#hair)"/>
+<path d="M104 147 Q120 134 135 147" fill="none" stroke="#54333a" stroke-width="4" stroke-linecap="round"/><path d="M166 147 Q183 134 198 147" fill="none" stroke="#54333a" stroke-width="4" stroke-linecap="round"/>
+<ellipse cx="120" cy="158" rx="8" ry="10" fill="#fff"/><ellipse cx="181" cy="158" rx="8" ry="10" fill="#fff"/><circle cx="122" cy="159" r="5" fill="#49332f"/><circle cx="179" cy="159" r="5" fill="#49332f"/><circle cx="123" cy="157" r="2" fill="#fff"/><circle cx="180" cy="157" r="2" fill="#fff"/>
+<path d="M150 160 Q142 181 151 184" fill="none" stroke="#c27d6d" stroke-width="3" stroke-linecap="round"/>
+<ellipse cx="112" cy="190" rx="13" ry="6" fill="#ed9d91" opacity=".35"/><ellipse cx="190" cy="190" rx="13" ry="6" fill="#ed9d91" opacity=".35"/>
+<path d="M135 204 Q150 218 166 204" fill="none" stroke="#a84f61" stroke-width="3" stroke-linecap="round"/>
+<ellipse class="mouth" cx="151" cy="207" rx="9" ry="2.5" fill="#873d51"/>
+<path d="M88 275 Q150 315 215 275" fill="none" stroke="#e8dfff" stroke-width="5"/><path d="M104 288 L150 350 L198 288" fill="none" stroke="#d8ccff" stroke-width="3"/>
+<circle cx="77" cy="210" r="6" fill="#f6d58d"/><circle cx="224" cy="210" r="6" fill="#f6d58d"/>
+<path d="M73 250 Q44 302 57 390" fill="none" stroke="#d9caff" stroke-width="10" opacity=".7"/>
+</svg></div>
+<div class="status" id="status">Noor taiyaar hai</div><div class="hint" id="hint">Start Listening dabao, phir “Noor” bolo.<br>Woh kahegi “Ji, kahiye”.</div>
+<div class="chat" id="chat">Aapki baat aur Noor ka jawab yahan dikhega.</div>
+<div class="controls"><button id="start">Start Listening</button><button class="secondary" id="stop">Stop</button></div>
+<div class="small">Mic permission Allow karein. Voice conversation ke dauran page khula rakhein.</div>
 </main>
 <script>
-const statusEl=document.getElementById('status'), hint=document.getElementById('hint'), transcriptEl=document.getElementById('transcript'), orb=document.getElementById('orb');
+const ENDPOINT='https://noor-ai-brain-live.mdhammad0786-badshah.workers.dev';
+const $=id=>document.getElementById(id), stage=$('stage');
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-const AI_ENDPOINT='https://noor-ai-brain-live.mdhammad0786-badshah.workers.dev';
-const chatHistory=[];
-let rec=null, enabled=false, mode='wake', speaking=false, restartTimer=null;
-function setStatus(s,active=false){statusEl.textContent=s;orb.classList.toggle('listening',active)}
-function femaleVoice(){
- const voices=speechSynthesis.getVoices();
- const hindi=voices.filter(v=>/^hi(-|_)?/i.test(v.lang));
- return hindi.find(v=>/female|woman|zira|priya|heera|lekha|swara|neerja/i.test(v.name))||hindi[0]||
- voices.find(v=>/female|woman|zira|samantha|aria/i.test(v.name))||voices[0]||null;
-}
-function speak(text,done){
- speaking=true; if(rec){try{rec.stop()}catch(e){}}
- speechSynthesis.cancel();
- const u=new SpeechSynthesisUtterance(text);u.lang='hi-IN';u.rate=0.96;u.pitch=1.08;
- const v=femaleVoice();if(v)u.voice=v;
- u.onend=()=>{speaking=false;if(done)done();else scheduleStart()};
- u.onerror=()=>{speaking=false;if(done)done();else scheduleStart()};
- speechSynthesis.speak(u);
-}
-function makeRecognition(single=false){
- if(!SR){setStatus('Is browser mein voice recognition support nahi hai');hint.textContent='Chrome ka latest version try karo.';return null}
- const r=new SR();r.lang='hi-IN';r.continuous=!single;r.interimResults=true;r.maxAlternatives=1;
- r.onresult=e=>{
-   let finalText='';
-   for(let i=e.resultIndex;i<e.results.length;i++){
-     const t=e.results[i][0].transcript.trim();
-     if(e.results[i].isFinal) finalText+=t+' ';
-   }
-   if(!finalText)return;
-   finalText=finalText.trim();transcriptEl.textContent=finalText;
-   if(mode==='wake'){
-     const m=finalText.match(/noor|नूर/i);
-     if(m){
-       const rest=finalText.replace(/noor|नूर/ig,'').trim();
-       if(rest.length>1){mode='wake';answer(rest)}
-       else {mode='command';setStatus('Haan, main sun rahi hoon…',true);speak('Ji, kahiye.',()=>listenForCommand())}
-     }
-   }else if(mode==='command'){mode='wake';answer(finalText)}
- };
- r.onerror=e=>{
-   if(e.error==='not-allowed'||e.error==='service-not-allowed'){enabled=false;setStatus('Microphone permission allow karo');hint.textContent='Chrome site settings mein Microphone ko Allow karo.'}
- };
- r.onend=()=>{if(enabled&&!speaking){scheduleStart()}};
- return r;
-}
-function scheduleStart(){clearTimeout(restartTimer);restartTimer=setTimeout(()=>{if(enabled&&!speaking)startWake()},700)}
-function startWake(){
- if(!enabled||speaking)return;
- mode='wake';rec=makeRecognition(false);
- if(rec){try{rec.start();setStatus('Noor naam sun rahi hai…',true);hint.textContent='Ab “Noor” bolo. Phir apni baat kaho.'}catch(e){scheduleStart()}}
-}
-function listenForCommand(){
- if(!enabled)return;
- mode='command';rec=makeRecognition(true);
- if(rec){try{rec.start();setStatus('Boliye, main sun rahi hoon…',true)}catch(e){scheduleStart()}}
-}
-async function answer(text){
- transcriptEl.textContent='Tum: '+text;
- if(AI_ENDPOINT==='PASTE_CLOUDFLARE_WORKER_URL_HERE'){
-   speak('Noor ka AI backend abhi setup nahi hua hai. Cloudflare Worker connect karna baaki hai.',()=>{mode='wake';scheduleStart()});return;
- }
- setStatus('Soch rahi hoon…',true);
- try{
-  const response=await fetch(AI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,history:chatHistory.slice(-10)})});
-  const data=await response.json();if(!response.ok)throw new Error(data.error||'AI service error');
-  const reply=String(data.reply||'Mujhe jawab nahi mila.');
-  chatHistory.push({role:'user',text},{role:'model',text:reply});
-  transcriptEl.textContent='Noor: '+reply;speak(reply,()=>{mode='wake';scheduleStart()});
- }catch(err){
-  transcriptEl.textContent='AI connection error: '+err.message;
-  speak('Abhi AI se connection nahi ho pa raha. Backend setup check karna hoga.',()=>{mode='wake';scheduleStart()});
- }
-}
-document.getElementById('start').onclick=()=>{
- if(!SR){setStatus('Voice recognition supported nahi hai');return}
- enabled=true;setStatus('Shuru kar rahi hoon…',true);startWake();
-};
-document.getElementById('stop').onclick=()=>{
- enabled=false;clearTimeout(restartTimer);try{if(rec)rec.stop()}catch(e){}speechSynthesis.cancel();speaking=false;setStatus('Noor band hai');hint.textContent='Dobara shuru karne ke liye Start listening dabao.';orb.classList.remove('listening');
-};
+let active=false, speaking=false, mode='wake', rec=null, timer=null, history=[];
+function status(t){$('status').textContent=t}
+function say(t,after){if(!active)return;speaking=true;stage.classList.add('speaking');try{rec&&rec.stop()}catch(e){}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=/[\u0900-\u097F]/.test(t)?'hi-IN':'en-IN';u.rate=.96;u.pitch=1.06;const vs=speechSynthesis.getVoices();u.voice=vs.find(v=>v.lang.toLowerCase().startsWith('hi'))||vs.find(v=>v.lang.toLowerCase().startsWith('en-in'))||null;u.onend=u.onerror=()=>{speaking=false;stage.classList.remove('speaking');if(after)after();else wakeAgain()};speechSynthesis.speak(u)}
+function wakeAgain(){if(active&&!speaking){clearTimeout(timer);timer=setTimeout(listenWake,650)}}
+function createRec(single){if(!SR){status('Chrome voice recognition support nahi mila');return null}const r=new SR();r.lang='hi-IN';r.continuous=!single;r.interimResults=false;r.maxAlternatives=1;r.onresult=e=>{const t=e.results[e.results.length-1][0].transcript.trim();$('chat').textContent='Aap: '+t;if(mode==='wake'){if(/noor|नूर/i.test(t)){const q=t.replace(/noor|नूर/ig,'').trim();if(q.length>1)ask(q);else{mode='command';status('Ji, kahiye…');say('Ji, kahiye.',listenCommand)}}}else{mode='wake';ask(t)}};r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){status('Microphone permission Allow karein');active=false}else if(e.error!=='no-speech')$('connection').textContent='MIC ERROR'};r.onend=()=>{if(active&&!speaking)wakeAgain()};return r}
+function listenWake(){if(!active||speaking)return;mode='wake';rec=createRec(false);if(rec){try{rec.start();status('Noor naam sun rahi hai…')}catch(e){wakeAgain()}}}
+function listenCommand(){if(!active)return;mode='command';rec=createRec(true);if(rec){try{rec.start();status('Boliye, main sun rahi hoon…')}catch(e){wakeAgain()}}}
+async function ask(message){status('Noor soch rahi hai…');$('connection').textContent='● CONNECTING';try{const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),25000);const res=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,history:history.slice(-8)}),signal:controller.signal});clearTimeout(timeout);const raw=await res.text();let data;try{data=JSON.parse(raw)}catch{throw new Error('Server ne valid JSON nahi bheja (HTTP '+res.status+')')}if(!res.ok)throw new Error(data.error||'HTTP '+res.status);if(!data.reply)throw new Error('AI reply missing');history.push({role:'user',text:message},{role:'model',text:data.reply});$('chat').textContent='Noor: '+data.reply;$('connection').textContent='● ONLINE';say(data.reply,()=>{mode='wake';listenWake()})}catch(e){$('connection').textContent='● OFFLINE';const msg=e.name==='AbortError'?'AI server response mein der ho rahi hai.':e.message||'Network connection error';$('chat').textContent='Connection detail: '+msg;status('AI connection mein dikkat');say('Maaf kijiye, abhi AI server se jawab nahi mil raha.')} }
+$('start').onclick=()=>{if(!SR){status('Chrome mein kholein; voice recognition supported nahi');return}active=true;history=[];$('connection').textContent='● READY';listenWake()};
+$('stop').onclick=()=>{active=false;clearTimeout(timer);try{rec&&rec.stop()}catch(e){}speechSynthesis.cancel();speaking=false;stage.classList.remove('speaking');status('Noor band hai');$('connection').textContent='● PAUSED'};
 speechSynthesis.onvoiceschanged=()=>{};
 </script></body></html>
