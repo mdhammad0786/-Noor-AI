@@ -58,9 +58,9 @@ function speak(text,done){
  u.onerror=()=>{speaking=false;if(done)done();else scheduleStart()};
  speechSynthesis.speak(u);
 }
-function makeRecognition(single=false){
+function makeRecognition(single=false,language='hi-IN'){
  if(!SR){setStatus('Is browser mein voice recognition support nahi hai');hint.textContent='Chrome ka latest version try karo.';return null}
- const r=new SR();r.lang='hi-IN';r.continuous=!single;r.interimResults=true;r.maxAlternatives=1;
+ const r=new SR();r.lang=language;r.continuous=!single;r.interimResults=true;r.maxAlternatives=1;
  r.onresult=e=>{
    let finalText='';
    for(let i=e.resultIndex;i<e.results.length;i++){
@@ -87,12 +87,12 @@ function makeRecognition(single=false){
 function scheduleStart(){clearTimeout(restartTimer);restartTimer=setTimeout(()=>{if(enabled&&!speaking)startWake()},700)}
 function startWake(){
  if(!enabled||speaking)return;
- mode='wake';rec=makeRecognition(false);
+ mode='wake';rec=makeRecognition(false,'en-IN');
  if(rec){try{rec.start();setStatus('Noor naam sun rahi hai…',true);hint.textContent='Ab “Noor” bolo. Phir apni baat kaho.'}catch(e){scheduleStart()}}
 }
 function listenForCommand(){
  if(!enabled)return;
- mode='command';rec=makeRecognition(true);
+ mode='command';rec=makeRecognition(true,'hi-IN');
  if(rec){try{rec.start();setStatus('Boliye, main sun rahi hoon…',true)}catch(e){scheduleStart()}}
 }
 async function answer(text){
