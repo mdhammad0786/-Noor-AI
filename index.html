@@ -34,11 +34,13 @@ button.secondary{background:#ffffff12;border:1px solid #ffffff25}
 <button id="start">Start listening</button>
 <button class="secondary" id="stop">Stop</button>
 </div>
-<div class="note">Yeh voice prototype hai. Wake word aur awaaz browser/phone support par depend karte hain. Abhi jawab demo mode mein hain; real AI brain baad mein connect hoga. Screen khuli rakho aur mic permission Allow karo.</div>
+<div class="note">Noor AI voice assistant. Asli AI replies ke liye secure backend setup zaroori hai. Screen khuli rakho aur mic permission Allow karo.</div>
 </main>
 <script>
 const statusEl=document.getElementById('status'), hint=document.getElementById('hint'), transcriptEl=document.getElementById('transcript'), orb=document.getElementById('orb');
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const AI_ENDPOINT='PASTE_CLOUDFLARE_WORKER_URL_HERE';
+const chatHistory=[];
 let rec=null, enabled=false, mode='wake', speaking=false, restartTimer=null;
 function setStatus(s,active=false){statusEl.textContent=s;orb.classList.toggle('listening',active)}
 function femaleVoice(){
@@ -93,14 +95,22 @@ function listenForCommand(){
  mode='command';rec=makeRecognition(true);
  if(rec){try{rec.start();setStatus('Boliye, main sun rahi hoon…',true)}catch(e){scheduleStart()}}
 }
-function answer(text){
+async function answer(text){
  transcriptEl.textContent='Tum: '+text;
- const lower=text.toLowerCase();
- let reply='Maine tumhari baat suni. Abhi main demo mode mein hoon; real AI se connect hone ke baad main iska behtar jawab de paungi.';
- if(/hello|hi|namaste|नमस्ते|हेलो/i.test(text))reply='Namaste! Main Noor hoon. Bataiye, main aapki kya madad kar sakti hoon?';
- else if(/kaise ho|कैसी हो|कैसे हो/i.test(text))reply='Main bilkul taiyaar hoon. Aap bataiye, aaj kya karna hai?';
- else if(/time|समय|टाइम/i.test(text))reply='Phone ka current time dekhne ke liye screen par status bar check kijiye. Real AI connect hone par main aur kaam kar sakungi.';
- speak(reply,()=>{mode='wake';scheduleStart()});
+ if(AI_ENDPOINT==='PASTE_CLOUDFLARE_WORKER_URL_HERE'){
+   speak('Noor ka AI backend abhi setup nahi hua hai. Cloudflare Worker connect karna baaki hai.',()=>{mode='wake';scheduleStart()});return;
+ }
+ setStatus('Soch rahi hoon…',true);
+ try{
+  const response=await fetch(AI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,history:chatHistory.slice(-10)})});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||'AI service error');
+  const reply=String(data.reply||'Mujhe jawab nahi mila.');
+  chatHistory.push({role:'user',text},{role:'model',text:reply});
+  transcriptEl.textContent='Noor: '+reply;speak(reply,()=>{mode='wake';scheduleStart()});
+ }catch(err){
+  transcriptEl.textContent='AI connection error: '+err.message;
+  speak('Abhi AI se connection nahi ho pa raha. Backend setup check karna hoga.',()=>{mode='wake';scheduleStart()});
+ }
 }
 document.getElementById('start').onclick=()=>{
  if(!SR){setStatus('Voice recognition supported nahi hai');return}
