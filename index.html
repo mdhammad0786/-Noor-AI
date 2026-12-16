@@ -39,7 +39,7 @@ button.secondary{background:#ffffff12;border:1px solid #ffffff25}
 <script>
 const statusEl=document.getElementById('status'), hint=document.getElementById('hint'), transcriptEl=document.getElementById('transcript'), orb=document.getElementById('orb');
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-const AI_ENDPOINT='https://noor-ai-brain.mdhammad0786-badshah.workers.dev';
+const AI_ENDPOINT='https://noor-ai-brain-live.mdhammad0786-badshah.workers.dev';
 const chatHistory=[];
 let rec=null, enabled=false, mode='wake', speaking=false, restartTimer=null;
 function setStatus(s,active=false){statusEl.textContent=s;orb.classList.toggle('listening',active)}
